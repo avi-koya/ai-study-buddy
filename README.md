@@ -4,54 +4,37 @@ A local RAG (Retrieval-Augmented Generation) application that lets you chat with
 
 ## Prerequisites
 
-1.  **Python 3.10+**
-2.  **Node.js & npm** (v18+ recommended)
-3.  **Ollama**:
-    -   Download and install from [ollama.com](https://ollama.com/)
-    -   Pull the required model:
-        ```bash
-        ollama pull qwen3.5:2b
-        ```
-    -   Use a recent Ollama release; older ones cannot load newer models.
-    -   Make sure the Ollama service is running.
-
-## Setup Instructions
-
-### Backend
-
-1.  Navigate to the backend directory:
+1.  **Python 3.10 to 3.13** (newer versions can't install the libraries yet)
+2.  **Ollama**: install it from [ollama.com](https://ollama.com/), keep it running, then pull the model:
     ```bash
-    cd backend
+    ollama pull qwen3.5:2b
     ```
 
-2.  Create a virtual environment:
-    ```bash
-    # Windows
-    python -m venv venv
-    
-    # macOS/Linux
-    python3 -m venv venv
-    ```
+Node.js is **not** needed to run the app.
 
-3.  Activate the virtual environment:
-    ```bash
-    # Windows
-    venv\Scripts\activate
-    
-    # macOS/Linux
-    source venv/bin/activate
-    ```
+## Run the app
 
-4.  Install dependencies:
-    ```bash
-    pip install -r requirements.txt
-    ```
+```bash
+# macOS/Linux
+cd backend
+python3.13 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python main.py
+```
 
-5.  Run the server:
-    ```bash
-    python main.py
-    ```
-    The backend API will run at `http://localhost:8000`.
+```powershell
+# Windows PowerShell
+cd backend
+py -3.13 -m venv venv
+.\venv\Scripts\python -m pip install -r requirements.txt
+.\venv\Scripts\python main.py
+```
+
+Your browser opens to the app automatically. Upload a PDF, wait for it to process, then ask questions.
+After the first setup, only the last command is needed (on macOS/Linux, `./venv/bin/python main.py`).
+
+The server only accepts connections from your own computer. It uses port 8000, or another free port if that one is busy.
 
 ### Choosing a model
 
@@ -76,33 +59,17 @@ Optional settings:
 - `OLLAMA_NUM_CTX` (default `8192`): context window in tokens.
 - `OLLAMA_THINK` (default `false`): set to `true` to let thinking models reason before answering.
 
-### Frontend
+## Changing the frontend
 
-1.  Navigate to the frontend directory:
-    ```bash
-    cd frontend
-    ```
+This needs Node.js 20.19+. The built files in `backend/static` are what users get, so rebuild and commit them after any change.
 
-2.  Install dependencies:
-    ```bash
-    npm install
-    ```
-
-3.  Run the development server:
-    ```bash
-    npm run dev
-    ```
-    The frontend will run at `http://localhost:5173` (check the terminal for the exact URL).
-
-## Usage
-
-1.  Ensure both the backend and frontend servers are running.
-2.  Open your browser and navigate to the frontend URL (e.g., `http://localhost:5173`).
-3.  Upload a PDF document using the file input.
-4.  Wait for the processing notification.
-5.  Type your question in the chat box and hit Send to chat with your document!
+```bash
+cd frontend
+npm install
+npm run dev     # live reload; start the backend with PORT=8000
+npm run build   # updates backend/static
+```
 
 ## Notes
 
--   The application uses a local ChromaDB instance stored in `backend/chroma_db` to store vector embeddings.
--   Temporary files are handled cleanly, but if the server crashes during upload, you might see `temp_*` files in the backend directory.
+- Uploaded documents are indexed in `backend/chroma_db`. Every upload is added to the same index; delete that folder to start fresh.

@@ -20,7 +20,8 @@ def format_docs(docs) -> str:
 
 class StudyBuddyRAG:
     def __init__(self):
-        self.vector_store_path = "./chroma_db"
+        # Next to this file, so it doesn't matter where the app is started from.
+        self.vector_store_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "chroma_db")
         self.embedding_model = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
         self.vector_store = None
         self.llm = ChatOllama(
