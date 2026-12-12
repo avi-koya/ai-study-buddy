@@ -2,18 +2,33 @@ import os
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
-from langchain_community.chat_models import ChatOllama
+from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 from langchain_core.output_parsers import StrOutputParser
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+# Any model from the Ollama library works; override with environment variables.
+DEFAULT_MODEL = "qwen3.5:2b"
+DEFAULT_NUM_CTX = 8192
+
+
+def format_docs(docs) -> str:
+    """Pass only the chunk text to the model, not Document objects and metadata."""
+    return "\n\n".join(doc.page_content for doc in docs)
+
 
 class StudyBuddyRAG:
     def __init__(self):
         self.vector_store_path = "./chroma_db"
         self.embedding_model = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
         self.vector_store = None
-        self.llm = ChatOllama(model="llama3.2:1b") # User can swap this
+        self.llm = ChatOllama(
+            model=os.getenv("OLLAMA_MODEL", DEFAULT_MODEL),
+            num_ctx=int(os.getenv("OLLAMA_NUM_CTX", DEFAULT_NUM_CTX)),
+            # Thinking is off by default: it is slow on small models.
+            reasoning=os.getenv("OLLAMA_THINK", "false").lower() == "true",
+        )
         self.retriever = None
         self.chain = None
         
@@ -64,7 +79,7 @@ Answer:"""
         prompt = ChatPromptTemplate.from_template(template)
         
         self.chain = (
-            {"context": self.retriever, "question": RunnablePassthrough()}
+            {"context": self.retriever | format_docs, "question": RunnablePassthrough()}
             | prompt
             | self.llm
             | StrOutputParser()

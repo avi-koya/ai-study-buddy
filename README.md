@@ -4,14 +4,15 @@ A local RAG (Retrieval-Augmented Generation) application that lets you chat with
 
 ## Prerequisites
 
-1.  **Python 3.8+**
+1.  **Python 3.10+**
 2.  **Node.js & npm** (v18+ recommended)
 3.  **Ollama**:
     -   Download and install from [ollama.com](https://ollama.com/)
     -   Pull the required model:
         ```bash
-        ollama pull llama3.2:1b
+        ollama pull qwen3.5:2b
         ```
+    -   Use a recent Ollama release; older ones cannot load newer models.
     -   Make sure the Ollama service is running.
 
 ## Setup Instructions
@@ -51,6 +52,29 @@ A local RAG (Retrieval-Augmented Generation) application that lets you chat with
     python main.py
     ```
     The backend API will run at `http://localhost:8000`.
+
+### Choosing a model
+
+The default is `qwen3.5:2b`. To use another, pull it and set `OLLAMA_MODEL` before starting the server:
+
+| Model | Approx. download | When to use it |
+|---|---|---|
+| `qwen3.5:0.8b` | 1.2 GB | Low-memory machines |
+| `qwen3.5:2b` | 2.7 GB | Default |
+| `qwen3.5:4b` | 3.3 GB | Better answers, slower |
+| `gemma4:e2b-it-qat` | 4.3 GB | Alternative from Google |
+
+```bash
+# macOS/Linux
+OLLAMA_MODEL=qwen3.5:4b python main.py
+
+# Windows PowerShell
+$env:OLLAMA_MODEL="qwen3.5:4b"; python main.py
+```
+
+Optional settings:
+- `OLLAMA_NUM_CTX` (default `8192`): context window in tokens.
+- `OLLAMA_THINK` (default `false`): set to `true` to let thinking models reason before answering.
 
 ### Frontend
 
